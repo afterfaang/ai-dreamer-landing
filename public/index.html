@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Dreamer — Vizyoner Lider Gelişim Programı · MB Akademi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  :root {
+    --navy: #12293B;
+    --navy-light: #1B3A52;
+    --gold: #C8913A;
+    --gold-light: #E8B86A;
+    --gold-pale: #F5E6D0;
+    --sage: #2D7A4F;
+    --blue: #2A5A8C;
+    --red-soft: #B84A3C;
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --surface-alt: #F5F3EF;
+    --text: #1E1E1E;
+    --text-sec: #5A5A5A;
+    --text-muted: #8A8A8A;
+    --border: #E5E2DC;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  }
+  body { font-family: var(--sans); color: var(--text-sec); line-height: 1.75; background: var(--bg); }
+  h1,h2,h3 { font-family: var(--serif); color: var(--navy); letter-spacing: -0.02em; }
+  a { text-decoration: none; color: inherit; }
+  img { max-width: 100%; }
+
+  /* Layout */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 96px 0; }
+
+  /* ---- HEADER ---- */
+  .header { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: all 0.4s; }
+  .header.scrolled { background: rgba(255,255,255,0.96); backdrop-filter: blur(16px); box-shadow: 0 1px 0 var(--border); }
+  .header-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { font-family: var(--serif); font-size: 18px; font-weight: 700; color: #fff; transition: color 0.3s; display: flex; align-items: center; gap: 8px; }
+  .header.scrolled .logo { color: var(--navy); }
+  .header .brand-tag { font-family: var(--sans); font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.55); transition: color 0.3s; }
+  .header.scrolled .brand-tag { color: var(--text-muted); }
+
+  /* ---- HERO ---- */
+  .hero { background: linear-gradient(175deg, var(--navy) 0%, #060F18 70%); padding: 180px 0 130px; position: relative; overflow: hidden; }
+  .hero::before { content:''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 20%, rgba(200,145,58,0.08) 0%, transparent 50%); }
+  .hero::after { content:''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(200,145,58,0.2), transparent); }
+  .hero-inner { position: relative; max-width: 720px; }
+  .hero .quote-src { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--gold-light); opacity: 0.9; margin-bottom: 36px; line-height: 1.6; padding-left: 20px; border-left: 2px solid rgba(200,145,58,0.3); }
+  .hero .quote-src cite { font-style: normal; font-family: var(--sans); font-size: 13px; opacity: 0.6; display: block; margin-top: 10px; }
+  .hero h1 { font-size: clamp(36px, 5.5vw, 56px); color: #fff; line-height: 1.12; margin-bottom: 28px; font-weight: 700; }
+  .hero h1 em { font-style: italic; background: linear-gradient(135deg, var(--gold-light), #F0D090); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero .hero-body { font-size: 18px; color: rgba(255,255,255,0.6); max-width: 600px; margin-bottom: 40px; line-height: 1.7; }
+
+  /* ---- NARRATIVE SECTIONS ---- */
+  .narrative { padding: 88px 0; }
+  .narrative .wrap { max-width: 760px; }
+  .narrative .label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase; margin-bottom: 18px; }
+  .narrative h2 { font-size: 32px; line-height: 1.28; margin-bottom: 24px; }
+  .narrative p { font-size: 16.5px; margin-bottom: 16px; line-height: 1.75; }
+  .narrative p:last-child { margin-bottom: 0; }
+  .narrative blockquote { border-left: 3px solid var(--gold); padding: 20px 28px; margin: 28px 0; background: var(--surface-alt); border-radius: 0 10px 10px 0; font-size: 15px; color: var(--text); }
+  .narrative blockquote cite { display: block; margin-top: 10px; font-size: 13px; color: var(--text-muted); font-style: normal; }
+
+  /* ---- PROBLEM (data strip) ---- */
+  .data-strip { background: linear-gradient(135deg, #1a0a0a 0%, #2a1010 50%, #1a0a0a 100%); padding: 72px 0; position: relative; overflow: hidden; }
+  .data-strip::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(232,118,106,0.4), transparent); }
+  .data-strip::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(232,118,106,0.4), transparent); }
+  .data-strip .wrap { display: flex; gap: 24px; flex-wrap: wrap; align-items: stretch; }
+  .data-card { flex: 1 1 280px; background: rgba(232,118,106,0.04); border: 1px solid rgba(232,118,106,0.12); border-radius: 16px; padding: 36px 28px; text-align: center; position: relative; overflow: hidden; transition: transform 0.3s, border-color 0.3s; }
+  .data-card:hover { transform: translateY(-4px); border-color: rgba(232,118,106,0.25); }
+  .data-card .dc-num { font-family: var(--serif); font-size: 56px; font-weight: 700; margin-bottom: 12px; line-height: 1; }
+  .data-card .dc-text { font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 16px; line-height: 1.5; }
+  .data-card .dc-src { font-size: 11px; }
+  .data-card .dc-src a { color: rgba(232,118,106,0.6); border-bottom: 1px solid rgba(232,118,106,0.2); transition: all 0.2s; }
+  .data-card .dc-src a:hover { color: #E8766A; }
+
+  /* ---- SYNTHESIS (two-column) ---- */
+  .synthesis { padding: 96px 0; background: var(--surface-alt); position: relative; }
+  .synthesis::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; }
+  .synth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .synth-diagram { background: linear-gradient(160deg, var(--navy) 0%, #0D2137 100%); border-radius: 20px; padding: 44px; color: #fff; text-align: center; box-shadow: 0 20px 60px rgba(18,41,59,0.25); }
+  .synth-diagram .sd-top { font-size: 13px; color: var(--gold-light); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 28px; }
+  .synth-diagram .sd-cols { display: flex; gap: 20px; margin-bottom: 28px; }
+  .sd-col { flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 24px 16px; transition: background 0.3s; }
+  .sd-col:hover { background: rgba(255,255,255,0.1); }
+  .sd-col .sd-icon { font-size: 32px; margin-bottom: 10px; }
+  .sd-col h4 { font-family: var(--serif); font-size: 17px; margin-bottom: 10px; }
+  .sd-col p { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+  .synth-diagram .sd-arrow { font-size: 22px; color: var(--gold-light); margin-bottom: 18px; letter-spacing: 8px; }
+  .synth-diagram .sd-result { font-family: var(--serif); font-size: 22px; background: linear-gradient(135deg, var(--gold-light), #F0D090); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-style: italic; }
+
+  /* ---- JOURNEY ---- */
+  .journey { padding: 100px 0; position: relative; }
+  .journey::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; }
+  .journey-intro { text-align: center; max-width: 660px; margin: 0 auto 72px; }
+  .journey-intro h2 { font-size: 34px; margin-bottom: 18px; }
+  .journey-intro p { color: var(--text-muted); font-size: 16px; line-height: 1.7; }
+  .journey-levels { display: flex; flex-direction: column; gap: 0; position: relative; }
+  .journey-levels::before { content: ''; position: absolute; left: 32px; top: 24px; bottom: 24px; width: 2px; background: var(--border); z-index: 0; }
+  .jl { display: grid; grid-template-columns: 64px 1fr; gap: 24px; padding: 32px 0; position: relative; }
+  .jl-dot { width: 64px; display: flex; justify-content: center; padding-top: 4px; z-index: 1; }
+  .jl-dot span { width: 14px; height: 14px; border-radius: 50%; border: 3px solid; display: block; background: var(--bg); }
+  .jl-content { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px; transition: box-shadow 0.3s; }
+  .jl-content:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.06); }
+  .jl-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .jl-level { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: 4px; }
+  .jl-duration { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .jl-content h3 { font-size: 22px; margin-bottom: 8px; }
+  .jl-content .jl-question { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--gold); margin-bottom: 16px; }
+  .jl-content p { font-size: 14px; margin-bottom: 12px; }
+  .jl-themes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .jl-theme { padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
+  .jl-theme .jt-icon { font-size: 20px; margin-bottom: 8px; }
+  .jl-theme .jt-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+  .jl-theme h4 { font-family: var(--serif); font-size: 15px; color: var(--navy); margin-bottom: 10px; }
+  .jl-theme ul { list-style: none; padding: 0; }
+  .jl-theme li { font-size: 13px; padding: 4px 0; padding-left: 16px; position: relative; color: var(--text-sec); }
+  .jl-theme li::before { content: '—'; position: absolute; left: 0; color: var(--text-muted); }
+  .jl-extras { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .jl-extra { font-size: 12px; padding: 8px 14px; border-radius: 6px; background: var(--surface-alt); color: var(--text-sec); border: 1px solid var(--border); }
+  .jl-extra strong { color: var(--navy); font-weight: 600; }
+  .jl-outcome { margin-top: 16px; padding: 14px 18px; border-radius: 8px; border-left: 3px solid; font-size: 14px; font-weight: 500; color: var(--text); }
+  .jl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .jl-box { padding: 16px; border-radius: 10px; }
+  .jl-box .jb-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  .jl-box p { font-size: 13px; margin: 0; }
+
+  /* ---- EXPERIENTIAL ---- */
+  .experiential { background: linear-gradient(175deg, #0A1E2E 0%, var(--navy) 50%, #0E2538 100%); padding: 100px 0; color: #fff; position: relative; overflow: hidden; }
+  .experiential::before { content: ''; position: absolute; top: 0; right: 0; width: 40%; height: 100%; background: radial-gradient(ellipse at top right, rgba(200,145,58,0.05) 0%, transparent 70%); pointer-events: none; }
+  .exp-head { text-align: center; max-width: 640px; margin: 0 auto 60px; position: relative; }
+  .exp-head .label { color: var(--gold-light); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; }
+  .exp-head h2 { color: #fff; font-size: 32px; margin-bottom: 16px; }
+  .exp-head p { color: rgba(255,255,255,0.5); font-size: 16px; }
+  .exp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .exp-card { background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 36px; transition: transform 0.3s, border-color 0.3s; }
+  .exp-card:hover { transform: translateY(-4px); border-color: rgba(200,145,58,0.25); }
+  .exp-card .ec-level { font-size: 11px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+  .exp-card h3 { color: #fff; font-size: 22px; margin-bottom: 12px; font-family: var(--serif); }
+  .exp-card .ec-leader { font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 18px; font-style: italic; }
+  .exp-card .ec-lesson { font-size: 14px; color: rgba(255,255,255,0.5); padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.06); line-height: 1.65; }
+  .exp-card .ec-lesson strong { color: var(--gold-light); font-weight: 600; }
+  .exp-bottom { margin-top: 36px; text-align: center; font-size: 15px; color: rgba(255,255,255,0.4); max-width: 560px; margin-left: auto; margin-right: auto; font-style: italic; font-family: var(--serif); }
+
+  /* ---- COACHING ---- */
+  .coaching { padding: 100px 0; position: relative; }
+  .coaching::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; }
+  .coach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; }
+  .coach-card { border: 1px solid var(--border); border-radius: 18px; padding: 36px; background: var(--surface); transition: transform 0.3s, box-shadow 0.3s; position: relative; overflow: hidden; }
+  .coach-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+  .coach-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+  .coach-card h3 { font-size: 22px; margin-bottom: 6px; }
+  .coach-card .cc-sub { font-size: 13px; color: var(--gold); font-weight: 600; margin-bottom: 16px; }
+  .coach-card p { font-size: 14px; margin-bottom: 12px; }
+  .model-bar { display: flex; gap: 4px; margin-top: 20px; border-radius: 10px; overflow: hidden; }
+  .model-bar div { padding: 14px 8px; text-align: center; font-size: 11px; font-weight: 600; color: #fff; }
+
+  /* ---- OUTCOMES (light consulting style) ---- */
+  .outcomes { position: relative; padding: 110px 0 100px; overflow: hidden; background: #FAFAF8; }
+  .outcomes::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--border); }
+  .out-head { text-align: center; max-width: 720px; margin: 0 auto 20px; }
+  .out-head .label { color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 16px; }
+  .out-head h2 { color: var(--navy); font-size: 36px; line-height: 1.22; margin-bottom: 16px; }
+  .out-head p { color: var(--text-sec); font-size: 17px; line-height: 1.65; }
+
+  /* Hero stat banner */
+  .out-banner { display: flex; align-items: center; justify-content: center; gap: 48px; padding: 40px 0; margin-bottom: 48px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .ob-stat { text-align: center; }
+  .ob-stat .obs-num { font-family: var(--serif); font-weight: 700; font-size: 52px; line-height: 1; color: var(--navy); }
+  .ob-stat .obs-num span { color: var(--gold); }
+  .ob-stat .obs-label { font-size: 13px; color: var(--text-muted); margin-top: 6px; max-width: 150px; }
+  .ob-stat .obs-src { font-size: 10px; margin-top: 4px; }
+  .ob-stat .obs-src a { color: var(--gold); opacity: 0.6; border-bottom: 1px solid rgba(200,145,58,0.3); }
+  .ob-stat .obs-src a:hover { opacity: 1; }
+  .ob-divider { width: 1px; height: 56px; background: var(--border); }
+
+  /* Pillar sections — full width rows */
+  .out-pillar-section { display: grid; grid-template-columns: 340px 1fr; gap: 48px; align-items: start; padding: 48px 0; border-bottom: 1px solid var(--border); }
+  .out-pillar-section:last-child { border-bottom: none; }
+  .ops-left { position: sticky; top: 80px; }
+  .ops-left .ops-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px; }
+  .ops-left h3 { font-family: var(--serif); font-size: 26px; color: var(--navy); margin-bottom: 12px; line-height: 1.3; }
+  .ops-left .ops-desc { font-size: 15px; color: var(--text-sec); line-height: 1.65; margin-bottom: 20px; }
+  .ops-left .ops-big-stat { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .ops-left .ops-big-num { font-family: var(--serif); font-size: 44px; font-weight: 700; line-height: 1; }
+  .ops-left .ops-big-context { font-size: 14px; color: var(--text-sec); line-height: 1.4; }
+  .ops-left .ops-big-src { font-size: 10px; margin-top: 4px; }
+  .ops-left .ops-big-src a { color: var(--gold); opacity: 0.6; border-bottom: 1px solid rgba(200,145,58,0.2); }
+  .ops-left .ops-big-src a:hover { opacity: 1; }
+
+  /* Right side: detail cards grid */
+  .ops-right { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ops-card { border-radius: 14px; padding: 22px; position: relative; overflow: hidden; }
+  .ops-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; border-radius: 2px; }
+  .ops-card h4 { font-family: var(--serif); font-size: 15px; color: var(--navy); margin-bottom: 6px; }
+  .ops-card p { font-size: 13px; color: var(--text-sec); line-height: 1.55; margin: 0; }
+  .ops-card .opc-metric { font-family: var(--serif); font-size: 24px; font-weight: 700; margin-bottom: 4px; line-height: 1; }
+  .ops-card .opc-src { font-size: 9px; margin-top: 6px; }
+  .ops-card .opc-src a { color: var(--text-muted); border-bottom: 1px solid var(--border); }
+
+  /* Pillar 1 colors: Blue */
+  .ops-blue .ops-badge { color: #1A5A8C; background: rgba(42,90,140,0.08); }
+  .ops-blue .ops-big-num { color: #1A5A8C; }
+  .ops-blue .ops-card { background: rgba(42,90,140,0.04); border: 1px solid rgba(42,90,140,0.08); }
+  .ops-blue .ops-card::before { background: #2A5A8C; }
+  .ops-blue .ops-card .opc-metric { color: #1A5A8C; }
+
+  /* Pillar 2 colors: Gold */
+  .ops-gold .ops-badge { color: #8C6A1A; background: rgba(200,145,58,0.1); }
+  .ops-gold .ops-big-num { color: #8C6A1A; }
+  .ops-gold .ops-card { background: rgba(200,145,58,0.04); border: 1px solid rgba(200,145,58,0.1); }
+  .ops-gold .ops-card::before { background: var(--gold); }
+  .ops-gold .ops-card .opc-metric { color: #8C6A1A; }
+
+  /* Pillar 3 colors: Green */
+  .ops-green .ops-badge { color: #1A6A3C; background: rgba(45,122,79,0.08); }
+  .ops-green .ops-big-num { color: #1A6A3C; }
+  .ops-green .ops-card { background: rgba(45,122,79,0.04); border: 1px solid rgba(45,122,79,0.08); }
+  .ops-green .ops-card::before { background: #2D7A4F; }
+  .ops-green .ops-card .opc-metric { color: #1A6A3C; }
+
+  /* Bottom assessment bar */
+  .out-bottom { text-align: center; margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--border); }
+  .out-bottom p { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+  .out-tags { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .out-tag { font-size: 12px; padding: 8px 18px; border-radius: 8px; background: #fff; border: 1px solid var(--border); color: var(--navy); font-weight: 600; transition: all 0.2s; }
+  .out-tag:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ---- LEADER ---- */
+  .leader { padding: 96px 0; background: var(--surface-alt); }
+  .leader .wrap { max-width: 760px; }
+  .leader h2 { font-size: 30px; margin-bottom: 20px; }
+  .leader p { font-size: 15px; margin-bottom: 12px; }
+  .cred-tags { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .cred-tag { font-size: 12px; padding: 8px 16px; border-radius: 24px; background: linear-gradient(135deg, var(--gold-pale), #F0E4D0); color: var(--navy); font-weight: 600; border: 1px solid rgba(200,145,58,0.15); }
+  .books { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .book-tag { font-size: 12px; padding: 10px 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-style: italic; color: var(--text-sec); }
+
+  /* ---- CTA ---- */
+  .cta { background: linear-gradient(175deg, var(--navy) 0%, #060F18 100%); padding: 120px 0; text-align: center; position: relative; overflow: hidden; }
+  .cta::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(200,145,58,0.06) 0%, transparent 60%); pointer-events: none; }
+  .cta-inner { max-width: 660px; margin: 0 auto; position: relative; }
+  .cta h2 { color: #fff; font-size: 32px; margin-bottom: 18px; line-height: 1.35; }
+  .cta p { font-size: 17px; color: rgba(255,255,255,0.5); margin-bottom: 40px; }
+  .cta-btn { display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg, var(--gold), #B8832F); color: #fff; padding: 18px 48px; border-radius: 8px; font-size: 16px; font-weight: 600; transition: all 0.3s; box-shadow: 0 4px 24px rgba(200,145,58,0.3); }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200,145,58,0.4); }
+
+  /* ---- FOOTER ---- */
+  .footer { background: #081520; padding: 28px 0; text-align: center; }
+  .footer-logo { font-family: var(--serif); font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+  .footer p { font-size: 11px; color: rgba(255,255,255,0.25); }
+
+  /* ---- Animations ---- */
+  .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 768px) {
+    .synth-grid, .exp-cards, .coach-grid { grid-template-columns: 1fr; }
+    .jl-themes { grid-template-columns: 1fr; }
+    .out-pillar-section { grid-template-columns: 1fr; gap: 32px; }
+    .ops-left { position: static; }
+    .ops-right { grid-template-columns: 1fr; }
+    .out-banner { gap: 24px; }
+    .ob-divider { width: 40px; height: 1px; }
+    .obs-num { font-size: 40px !important; }
+    .jl-grid { grid-template-columns: 1fr; }
+    .hero { padding: 130px 0 80px; }
+    .section { padding: 64px 0; }
+    .journey-levels::before { left: 24px; }
+    .jl { grid-template-columns: 48px 1fr; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<header class="header" id="hdr">
+  <div class="header-inner">
+    <a href="#" class="logo">AI Dreamer</a>
+    <span class="brand-tag">MB Akademi</span>
+  </div>
+</header>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="quote-src">
+        "Dışa bakan rüya görür, içe bakan uyanır."
+        <cite>— Carl Gustav Jung</cite>
+      </div>
+      <h1>Yapay Zeka ile<br><em>Hayal Kuran</em> Liderler</h1>
+      <p class="hero-body">
+        AI Dreamer, teknolojiyi sadece kullanan değil — onunla hayal kuran, vizyonunu şekillendiren ve kurumunu dönüştüren liderler yetiştirir. Psikolojik derinlik, tarihsel farkındalık ve stratejik AI yetkinliğini tek bir yolculukta birleştirir.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DREAMER NEDİR ==================== -->
+<section class="narrative section fade-up">
+  <div class="wrap">
+    <div class="label">AI Dreamer Nedir?</div>
+    <h2>"Dreamer" Sadece Rüya Gören Değil — <br>İçe Bakarak Uyanan Lider</h2>
+    <p>
+      AI Dreamer, Türkiye'nin kurumsal dünyası için tasarlanmış 3 seviyeli bir vizyoner lider gelişim programıdır. Adındaki "Dreamer" tesadüfi değil — Jung'un diyalektiğinden doğar: <strong>dışa bakan rüya görür, içe bakan uyanır.</strong>
+    </p>
+    <p>
+      Çoğu liderlik programı ya sadece teknolojiye ya da sadece kişisel gelişime odaklanır. AI Dreamer ikisini ayrılmaz bir bütün olarak görür: <strong>Kendini bilmeyen lider teknolojiyi yönetemez. Teknolojiyi bilmeyen lider geleceği şekillendiremez.</strong>
+    </p>
+    <p>
+      Program boyunca katılımcılar hem iç dünyalarını (benlik durumları, gölge, değerler, otantiklik) hem de dış dünyayı (AI stratejisi, kurumsal dönüşüm, iş modeli inovasyonu) keşfeder. Bu iki keşfin buluştuğu noktada "Dreamer" — yapay zeka ile hayal kuran vizyoner lider — doğar.
+    </p>
+  </div>
+</section>
+
+<!-- ==================== PROBLEM ==================== -->
+<section class="narrative fade-up" style="padding-bottom: 32px">
+  <div class="wrap">
+    <div class="label">Sorun: Teknoloji Tek Başına Yetmiyor</div>
+    <h2>AI Projelerinin Büyük Çoğunluğu Neden Başarısız?</h2>
+    <p>
+      2025-2026 araştırmaları acı bir tablo çiziyor: Kurumsal GenAI pilotlarının %95'i ölçeklenemiyor. Şirketlerin yalnızca %5'i AI'dan ölçeklenebilir değer yaratabiliyor. Başarısızlığın kaynağı algoritma ya da veri değil — <strong>liderlik vizyonu, organizasyonel kültür ve insan faktörü.</strong>
+    </p>
+    <p>
+      AI uygulama zorluklarının %63'ü teknik değil, insan kaynaklı. CEO'ların %72'si artık AI kararlarını bizzat yönetiyor ve yarısı kariyerinin AI'ın geri dönüşüne bağlı olduğunu söylüyor. İşte AI Dreamer tam da bu <strong>insan ve kültür boyutuna</strong> odaklanır.
+    </p>
+  </div>
+</section>
+
+<section class="data-strip fade-up">
+  <div class="wrap">
+    <div class="data-card" style="position:relative">
+      <div class="dc-num" style="color:#E8766A">%95</div>
+      <div class="dc-text">Kurumsal GenAI pilotlarının %95'i ölçeklenemiyor — başarısızlığın sebebi teknoloji değil, insan faktörü</div>
+      <div class="dc-src"><a href="https://www.pertamapartners.com/insights/ai-project-failure-statistics-2026" target="_blank" rel="noopener">MIT/Pertama — AI Failure Statistics, 2025</a></div>
+    </div>
+    <div class="data-card">
+      <div class="dc-num" style="color:#F0B060">%63</div>
+      <div class="dc-text">AI uygulama zorluklarının %63'ü teknik değil, insan ve kültür kaynaklı</div>
+      <div class="dc-src"><a href="https://www.prosci.com/blog/why-ai-transformation-fails" target="_blank" rel="noopener">Prosci — Why AI Transformation Fails, 2025</a></div>
+    </div>
+    <div class="data-card">
+      <div class="dc-num" style="color:#70C4F0">%5</div>
+      <div class="dc-text">Şirketlerin yalnızca %5'i AI'dan ölçeklenebilir değer yaratıyor — geri kalanı geride kalıyor</div>
+      <div class="dc-src"><a href="https://www.bcg.com/publications/2025/are-you-generating-value-from-ai-the-widening-gap" target="_blank" rel="noopener">BCG — The Widening AI Value Gap, 2025</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== OUTCOMES (consulting style, light) ==================== -->
+<section class="outcomes fade-up">
+  <div class="wrap" style="max-width:1120px">
+    <div class="out-head">
+      <div class="label">Somut Çıktılar ve Yatırım Getirisi</div>
+      <h2>Ne Kazanırsınız?<br>Ölçülebilir Etki, Kalıcı Dönüşüm</h2>
+      <p>AI Dreamer yalnızca vizyon sunmaz — her çıktısı araştırmayla desteklenir, ölçümle kanıtlanır. İşte karar vericiler için somut göstergeler:</p>
+    </div>
+
+    <!-- Hero stat banner -->
+    <div class="out-banner">
+      <div class="ob-stat">
+        <div class="obs-num">1.7<span>×</span></div>
+        <div class="obs-label">AI liderlerinin gelir büyümesi</div>
+        <div class="obs-src"><a href="https://www.bcg.com/press/30september2025-ai-leaders-outpace-laggards-revenue-growth-cost-savings" target="_blank">BCG, 2025</a></div>
+      </div>
+      <div class="ob-divider"></div>
+      <div class="ob-stat">
+        <div class="obs-num">3.7<span>×</span></div>
+        <div class="obs-label">GenAI yatırım geri dönüşü</div>
+        <div class="obs-src"><a href="https://www.deloitte.com/us/en/about/press-room/state-of-ai-report-2026.html" target="_blank">Deloitte, 2026</a></div>
+      </div>
+      <div class="ob-divider"></div>
+      <div class="ob-stat">
+        <div class="obs-num">3.6<span>×</span></div>
+        <div class="obs-label">Toplam hissedar getirisi (TSR)</div>
+        <div class="obs-src"><a href="https://www.bcg.com/publications/2025/are-you-generating-value-from-ai-the-widening-gap" target="_blank">BCG, 2025</a></div>
+      </div>
+      <div class="ob-divider"></div>
+      <div class="ob-stat">
+        <div class="obs-num"><span>$</span>7</div>
+        <div class="obs-label">Her $1 liderlik yatırımına geri dönüş</div>
+        <div class="obs-src"><a href="https://www.corestrengths.com/how-leadership-development-creates-an-roi-guide/" target="_blank">Core Strengths</a></div>
+      </div>
+    </div>
+
+    <!-- ===== PILLAR 1: Bireysel Dönüşüm ===== -->
+    <div class="out-pillar-section ops-blue">
+      <div class="ops-left">
+        <div class="ops-badge">01 — Bireysel Dönüşüm</div>
+        <h3>Liderlik Kapasitesinde Kanıtlanmış Sıçrama</h3>
+        <p class="ops-desc">Yönetici koçluğu alan liderler, iş performansında %70'e varan iyileşme gösteriyor. AI Dreamer bunu psikolojik derinlik ve AI yetkinliği ile çarpanlar.</p>
+        <div class="ops-big-stat">
+          <div class="ops-big-num">%70</div>
+          <div class="ops-big-context">İş performansı iyileşmesi<br>(koçluk + liderlik eğitimi sonrası)</div>
+        </div>
+        <div class="ops-big-src"><a href="https://www.kinkajouconsulting.com/post/top-coaching-statistics" target="_blank">ICF / Kinkajou, 2026</a></div>
+      </div>
+      <div class="ops-right">
+        <div class="ops-card">
+          <div class="opc-metric">6×</div>
+          <h4>Koçluk ROI'si</h4>
+          <p>ICF araştırmasına göre 100 yöneticinin bildirdiği ortalama koçluk yatırım getirisi</p>
+          <div class="opc-src"><a href="https://simply.coach/blog/icf-coaching-statistics-industry-insights/" target="_blank">ICF Global Survey, 2026</a></div>
+        </div>
+        <div class="ops-card">
+          <h4>AI ile Stratejik Düşünme</h4>
+          <p>Prompt mühendisliğinden iş modeli inovasyonuna — liderler AI'ı sadece kullanmaz, vizyonlarını onunla şekillendirir</p>
+        </div>
+        <div class="ops-card">
+          <h4>Harrison Assessment ile Kanıtlanma</h4>
+          <p>Giriş ve her seviye sonunda kişilik + yetkinlik profili — "gelişim sezgiden veriye" dönüşür. Paradox Technology ile güçlü yanlar vs. rayından çıkmalar netleşir</p>
+        </div>
+        <div class="ops-card">
+          <h4>Otantik Liderlik Kapasitesi</h4>
+          <p>Jung gölge çalışması, TA benlik durumları ve Aim Coaching ile iç dünya keşfi — kalıcı davranış değişikliği</p>
+        </div>
+        <div class="ops-card">
+          <div class="opc-metric">2.4×</div>
+          <h4>Yetenek Tutma Oranı</h4>
+          <p>Gelişim fırsatı sunan kurumlarda yüksek potansiyelli çalışanların kalma oranı</p>
+          <div class="opc-src"><a href="https://research.com/careers/leadership-training-statistics" target="_blank">Research.com, 2026</a></div>
+        </div>
+        <div class="ops-card">
+          <h4>"AI Dreamer" Sertifikası</h4>
+          <p>Uluslararası geçerli sertifika ve Master Proje portföyü — profesyonel ve kurumsal kariyer sermayesi</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PILLAR 2: Organizasyonel Etki ===== -->
+    <div class="out-pillar-section ops-gold">
+      <div class="ops-left">
+        <div class="ops-badge">02 — Organizasyonel Etki</div>
+        <h3>Kurumun DNA'sına İşleyen Değişim</h3>
+        <p class="ops-desc">AI CoE kuran organizasyonlar proje teslim süresini %40-60 kısaltıyor. Ama asıl fark kültürel: dışarıdan danışman çağırmak yerine içeriden vizyoner lider yetiştirmek.</p>
+        <div class="ops-big-stat">
+          <div class="ops-big-num">%40-60</div>
+          <div class="ops-big-context">AI CoE ile proje teslim süresinde azalma</div>
+        </div>
+        <div class="ops-big-src"><a href="https://www.ibm.com/think/topics/ai-center-of-excellence" target="_blank">IBM / AWS Best Practices</a></div>
+      </div>
+      <div class="ops-right">
+        <div class="ops-card">
+          <h4>Vizyoner Liderlik Havuzu</h4>
+          <p>Her seviyede 15→8→3 kişilik kohort yapısı — kurum içinde birbirini destekleyen, ortak dil konuşan bir değişim kadrosu oluşur</p>
+        </div>
+        <div class="ops-card">
+          <h4>AI Şampiyonlar Ağı</h4>
+          <p>Mezunlar kendi birimlerinde AI dönüşüm elçisi olur. AI Mükemmeliyet Merkezi (CoE) kurulumu için hazır insan kaynağı</p>
+        </div>
+        <div class="ops-card">
+          <div class="opc-metric">%66</div>
+          <h4>Verimlilik Artışı</h4>
+          <p>AI uygulayan kurumların üçte ikisi somut verimlilik artışı raporluyor — doğru liderlikle bu oran daha da yükselir</p>
+          <div class="opc-src"><a href="https://www.deloitte.com/global/en/issues/generative-ai/state-of-ai-in-enterprise.html" target="_blank">Deloitte Global, 2026</a></div>
+        </div>
+        <div class="ops-card">
+          <h4>Kültür Dönüşümü</h4>
+          <p>Değişime direnç yerine değişimi sahiplenme. TA ve sistemik düşünce araçlarıyla organizasyonel oyunlar görünür kılınır ve kırılır</p>
+        </div>
+        <div class="ops-card">
+          <h4>Dış Bağımlılığın Sona Ermesi</h4>
+          <p>Danışmanlık firmasına sürekli ödeme yerine, kurumun kendi liderlik kapasitesini inşa etme — kalıcı yetkinlik transferi</p>
+        </div>
+        <div class="ops-card">
+          <h4>Şirketler-Üstü Öğrenme Ağı</h4>
+          <p>Farklı sektörlerden mezunların oluşturduğu cross-industry network — en iyi uygulamalar, iş birlikleri ve sürekli gelişim</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PILLAR 3: Ölçüm ve Kanıt ===== -->
+    <div class="out-pillar-section ops-green">
+      <div class="ops-left">
+        <div class="ops-badge">03 — Ölçüm ve Kanıt Sistemi</div>
+        <h3>Sezgiden Veriye: Her Adım Ölçülür</h3>
+        <p class="ops-desc">Kirkpatrick'in 4 düzey değerlendirme modeli tüm programa uygulanır. "Eğitim güzeldi" yerine "davranış değişti, iş sonuçları iyileşti" diyebilirsiniz.</p>
+        <div class="ops-big-stat">
+          <div class="ops-big-num">4 Düzey</div>
+        </div>
+        <div class="ops-big-context" style="font-size:13px; color:var(--text-sec);">Kirkpatrick Değerlendirme: Tepki → Öğrenme → Davranış → Sonuçlar</div>
+      </div>
+      <div class="ops-right">
+        <div class="ops-card">
+          <h4>Harrison Assessment</h4>
+          <p>Giriş + her seviye sonu: SmartQuestionnaire ile 25 dakikada 175+ faktör analizi. Pre-post karşılaştırma ile gelişim kanıtlanır</p>
+          <div class="opc-src"><a href="https://www.harrisonassessments.com/leadership-development-assessments.html" target="_blank">Harrison Assessments</a></div>
+        </div>
+        <div class="ops-card">
+          <h4>360° Geri Bildirim</h4>
+          <p>Yönetici, ast, eş düzey ve iş ortakları perspektifinden davranışsal değişim haritası — kör noktaların aydınlanması</p>
+        </div>
+        <div class="ops-card">
+          <h4>Kirkpatrick Düzey 1-2</h4>
+          <p><strong>Tepki:</strong> Her modül sonrası NPS ve memnuniyet. <strong>Öğrenme:</strong> Bilgi ve beceri testleri, vaka analizleri</p>
+        </div>
+        <div class="ops-card">
+          <h4>Kirkpatrick Düzey 3-4</h4>
+          <p><strong>Davranış:</strong> İş başında uygulama takibi (koçluk/supervizyon). <strong>Sonuçlar:</strong> Kurumsal KPI'lara etkinin ölçümü</p>
+        </div>
+        <div class="ops-card">
+          <h4>Kişisel Gelişim Portföyü</h4>
+          <p>Her katılımcının 3 seviye boyunca biriktirdiği kanıt dosyası: ödevler, koçluk notları, Harrison raporları, yansımalar</p>
+        </div>
+        <div class="ops-card">
+          <h4>Master Proje</h4>
+          <p>Seviye 3 sonunda jüri önünde sunulan organizasyonel AI dönüşüm projesi — yatırımın somut çıktısı ve uygulama planı</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assessment tools bottom bar -->
+    <div class="out-bottom">
+      <p>Kullanılan Ölçüm ve Değerlendirme Araçları</p>
+      <div class="out-tags">
+        <span class="out-tag">Harrison Assessments™</span>
+        <span class="out-tag">360° Feedback</span>
+        <span class="out-tag">Kirkpatrick Model</span>
+        <span class="out-tag">ICF MCC Sertifikasyonu</span>
+        <span class="out-tag">Aim Coaching®</span>
+        <span class="out-tag">TA Enstitüsü</span>
+        <span class="out-tag">NPS Ölçümü</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SYNTHESIS ==================== -->
+<section class="synthesis fade-up">
+  <div class="wrap">
+    <div class="synth-grid">
+      <div>
+        <div class="label">Özgün Yaklaşım</div>
+        <h2>İç Dünya ve Dış Dünya Bir Arada</h2>
+        <p style="font-size:16px; margin-bottom:16px;">
+          Geleneksel AI programları teknolojiyi öğretir, kişisel gelişimi "ek modül" olarak sunar. AI Dreamer'da bu iki boyut başından itibaren iç içedir:
+        </p>
+        <p style="font-size:15px; margin-bottom:12px;">
+          <strong>Kendini bilmiyorsan</strong> — AI'ı duygularının esiri olarak kullanırsın. Korkuyla yaklaşır, fırsatı kaçırırsın.
+        </p>
+        <p style="font-size:15px; margin-bottom:12px;">
+          <strong>Sistemi bilmiyorsan</strong> — en iyi AI uygulaması bile organizasyon tarafından reddedilir.
+        </p>
+        <p style="font-size:15px;">
+          <strong>İkisini birleştirirsen</strong> — hayal kuran, vizyonunu şekillendiren ve onu gerçekliğe dönüştüren bir lider olursun. Bir <em>Dreamer</em>.
+        </p>
+      </div>
+      <div class="synth-diagram">
+        <div class="sd-top">Dreamer Sentezi</div>
+        <div class="sd-cols">
+          <div class="sd-col">
+            <div class="sd-icon">◯</div>
+            <h4>İç Dünya</h4>
+            <p>Kim ben? Benlik durumları, gölge, değerler, otantiklik, yaşam senaryosu</p>
+          </div>
+          <div class="sd-col">
+            <div class="sd-icon">◇</div>
+            <h4>Dış Dünya</h4>
+            <p>AI stratejisi, kurumsal dönüşüm, iş modeli inovasyonu, gelecek senaryoları</p>
+          </div>
+        </div>
+        <div class="sd-arrow">↓ ↓ ↓</div>
+        <div class="sd-result">"Ne başarabilirim?"<br>Hayal + Strateji + Aksiyon</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== JOURNEY ==================== -->
+<section class="journey fade-up" id="yolculuk">
+  <div class="wrap">
+    <div class="journey-intro">
+      <div class="label" style="color:var(--gold)">3 Seviyeli Yolculuk</div>
+      <h2>Keşiften Ustalığa: Bir Dönüşüm Hikayesi</h2>
+      <p>Her katılımcı kendi liderlik hikayesini yeniden yazar. Her seviye bir öncekinin temeli üzerine kurulur. Aralardaki 6-8 haftalık uygulama, koçluk ve supervizyon süreçleri, öğrenmeyi iş hayatına transfer eder.</p>
+    </div>
+
+    <div class="journey-levels">
+
+      <!-- ===== LEVEL 1 ===== -->
+      <div class="jl">
+        <div class="jl-dot"><span style="border-color:var(--blue)"></span></div>
+        <div class="jl-content">
+          <div class="jl-head">
+            <span class="jl-level" style="color:var(--blue); background:rgba(42,90,140,0.08)">Seviye 1 — Keşif</span>
+            <span class="jl-duration">6 gün yoğun program + 6-8 hafta ara süreç</span>
+          </div>
+          <h3>Kendini Bil, Hayalini Kur</h3>
+          <div class="jl-question">"Kim ben gerçekten? Ne başarabilirim?"</div>
+          <p>
+            Yolculuk içe bakarak başlar. Katılımcılar hem AI dünyasına ilk adımı atar hem de Transaksiyonel Analiz ve Jung psikolojisiyle kendi iç dünyalarını keşfeder. Topkapı Sarayı'nda Fatih Sultan Mehmed'in mekanında tarihi liderlik deneyimi yaşanır.
+          </p>
+
+          <div class="jl-themes">
+            <!-- AI -->
+            <div class="jl-theme" style="background:rgba(42,90,140,0.03)">
+              <div class="jt-icon">◇</div>
+              <div class="jt-label" style="color:var(--blue)">AI Eğitimi · 2 Gün</div>
+              <h4>AI Dünyasına Giriş ve Stratejik Düşünce</h4>
+              <ul>
+                <li>Yapay zeka temelleri, tarihçe ve mevcut durum</li>
+                <li>Generatif AI ve büyük dil modelleri (ChatGPT, Claude, Gemini)</li>
+                <li>Prompt mühendisliği: AI ile etkili iletişim sanatı</li>
+                <li>AI araçları ekosistemi ve iş hayatında uygulama</li>
+                <li>AI etiği, sorumluluk ve liderin AI pusulası</li>
+                <li>Kişisel AI Hayal Haritası oluşturma</li>
+                <li>Grup projesi: "Organizasyonum için AI Vizyon Taslağı"</li>
+              </ul>
+            </div>
+            <!-- Kişisel Gelişim -->
+            <div class="jl-theme" style="background:rgba(42,90,140,0.03)">
+              <div class="jt-icon">◯</div>
+              <div class="jt-label" style="color:var(--blue)">Kişisel Gelişim · 3 Gün</div>
+              <h4>Öz Farkındalık, Benlik Durumları ve Koçluk</h4>
+              <ul>
+                <li>TA'nın temelleri: Ebeveyn-Yetişkin-Çocuk benlik durumları</li>
+                <li>Yetişkin Kokteyli: liderlikte işlevsel benlik durumu</li>
+                <li>Harrison Assessment ile bireysel liderlik profili</li>
+                <li>Temel açlıklar: uyarılma, tanınma, yapılandırma</li>
+                <li>Yaşam pozisyonları: "Ben OK-Sen OK" ve liderlik</li>
+                <li>Karpman Drama Üçgeni ve çıkış yolları</li>
+                <li>Koçluk becerilerine giriş: aktif dinleme, güçlü sorular</li>
+                <li>Değerler keşfi ve yaşam çemberi çalışması</li>
+              </ul>
+            </div>
+            <!-- Deneyimsel -->
+            <div class="jl-theme" style="background:rgba(42,90,140,0.03)">
+              <div class="jt-icon">◆</div>
+              <div class="jt-label" style="color:var(--blue)">Deneyimsel · 1 Gün</div>
+              <h4>Topkapı Sarayı: Fatih Sultan Mehmed ile Değişim Liderliği</h4>
+              <ul>
+                <li>Fatih'in stratejisi: vizyon, cesaret ve karar alma</li>
+                <li>Divan-ı Hümayun'dan yönetim kuruluna: danışma kültürü</li>
+                <li>HAP — Fatih'ten bugünün liderliği için öğretiler</li>
+                <li>Hayal Kurma Seremoni: geçmişten geleceğe köprü</li>
+                <li>Kişisel vizyon panosu oluşturma</li>
+                <li>Seviye 1 Sertifika Takdimi</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="jl-extras">
+            <span class="jl-extra"><strong>3</strong> birebir Aim Coaching® seansı</span>
+            <span class="jl-extra"><strong>2</strong> grup supervizyon oturumu</span>
+            <span class="jl-extra">Ödev: Liderlik Otobiyografisi</span>
+            <span class="jl-extra">Ödev: AI Keşif Günlüğü (6 hafta)</span>
+            <span class="jl-extra">Ödev: Jung Gölge Çalışması</span>
+          </div>
+          <div class="jl-outcome" style="border-color:var(--blue); background:rgba(42,90,140,0.03)">
+            <strong>Çıktı:</strong> Kendini tanıyan, AI'ı keşfetmiş, hayal kurma kapasitesi açılan liderler. Kişisel vizyon panosu ve eylem planı.
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== LEVEL 2 ===== -->
+      <div class="jl">
+        <div class="jl-dot"><span style="border-color:var(--gold)"></span></div>
+        <div class="jl-content">
+          <div class="jl-head">
+            <span class="jl-level" style="color:var(--gold); background:rgba(200,145,58,0.08)">Seviye 2 — Uygulama</span>
+            <span class="jl-duration">6 gün yoğun program + 6-8 hafta ara süreç</span>
+          </div>
+          <h3>Vizyonunu Şekillendir</h3>
+          <div class="jl-question">"Bunu kurumsal gerçeklikte nasıl hayata geçiririm?"</div>
+          <p>
+            Bireysel keşiften sistemik bakışa geçiş. AI stratejisi kurumsal gerçekliğe çevrilirken, derinlik psikolojisiyle liderlik oyunları fark edilir. Arkeoloji Müzesi'nde İskender ve Augustus'tan vizyon ile sistem kurma öğrenilir.
+          </p>
+
+          <div class="jl-themes">
+            <!-- AI -->
+            <div class="jl-theme" style="background:rgba(200,145,58,0.03)">
+              <div class="jt-icon">◇</div>
+              <div class="jt-label" style="color:var(--gold)">AI Strateji · 2-3 Gün</div>
+              <h4>Kurumsal AI Dönüşümü ve İnovasyon</h4>
+              <ul>
+                <li>AI Olgunluk Modeli: organizasyonun AI hazırlık seviyesi</li>
+                <li>AI Değer Zinciri Analizi: süreçlerde AI entegrasyonu</li>
+                <li>AI Proje Yönetimi: pilottan ölçeklemeye</li>
+                <li>Veri stratejisi ve AI altyapısı temelleri</li>
+                <li>Design Thinking + AI entegrasyon atölyesi</li>
+                <li>Değişim yönetimi: direnci fırsata dönüştürmek</li>
+                <li>AI ile takım yönetimi ve yetkinlik dönüşümü</li>
+                <li>Kurumsal AI Vizyon Belgesi hazırlama atölyesi</li>
+              </ul>
+            </div>
+            <!-- Kişisel Gelişim -->
+            <div class="jl-theme" style="background:rgba(200,145,58,0.03)">
+              <div class="jt-icon">◯</div>
+              <div class="jt-label" style="color:var(--gold)">İleri Kişisel Gelişim · 3 Gün</div>
+              <h4>Derinlik Psikolojisi ve Sistemik Düşünce</h4>
+              <ul>
+                <li>Jung perspektifinden alt benlikler ve gölge liderlik</li>
+                <li>Sürücü davranışlar ve liderlik tuzakları</li>
+                <li>Peter Senge — Beş Disiplin: sistemik düşünce ile liderlik</li>
+                <li>Theory U: farkındalık temelli değişim (Presencing)</li>
+                <li>Psikolojik oyunlar: tanıma ve kırılma stratejileri</li>
+                <li>Yasaklar ve İzinler: liderlik senaryolarını yeniden yazmak</li>
+                <li>Adaptif Liderlik: teknik vs. uyumsal zorluklar</li>
+                <li>Niyet-Etki Taahhüt Modeli (Aim Coaching®)</li>
+              </ul>
+            </div>
+            <!-- Deneyimsel -->
+            <div class="jl-theme" style="background:rgba(200,145,58,0.03)">
+              <div class="jt-icon">◆</div>
+              <div class="jt-label" style="color:var(--gold)">Deneyimsel · 1 Gün</div>
+              <h4>Arkeoloji Müzesi: Vizyon ve Sistem Kurmanın Evrensel İlkeleri</h4>
+              <ul>
+                <li>Büyük İskender: cüretkâr vizyon ve imparatorluk kurma</li>
+                <li>Augustus: sistem kurucu deha ve Pax Romana</li>
+                <li>Medeniyetlerin katmanlarından çağdaş liderliğe</li>
+                <li>HAP — İskender ve Augustus'tan bugünün öğretileri</li>
+                <li>Vizyon Kristalizasyonu: kendi vizyonunu berraklaştırma</li>
+                <li>Seviye 2 Sertifika ve Devam Taahhütü</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="jl-extras">
+            <span class="jl-extra"><strong>4</strong> birebir Aim Coaching® seansı</span>
+            <span class="jl-extra"><strong>3</strong> grup supervizyon oturumu</span>
+            <span class="jl-extra">Ödev: Kurumsal AI Dönüşüm Vaka Analizi</span>
+            <span class="jl-extra">Ödev: Liderlik Oyunları Günlüğü (6 hafta)</span>
+            <span class="jl-extra">Ödev: Sistemik Düşünce Haritası</span>
+          </div>
+          <div class="jl-outcome" style="border-color:var(--gold); background:rgba(200,145,58,0.03)">
+            <strong>Çıktı:</strong> Kendi organizasyonu için somut AI Vizyon ve Dönüşüm Projesi. Kurumsal AI Vizyon Belgesi ve strateji taslağı.
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== LEVEL 3 ===== -->
+      <div class="jl">
+        <div class="jl-dot"><span style="border-color:var(--sage)"></span></div>
+        <div class="jl-content">
+          <div class="jl-head">
+            <span class="jl-level" style="color:var(--sage); background:rgba(45,122,79,0.08)">Seviye 3 — Master</span>
+            <span class="jl-duration">6 gün yoğun program + Master Proje sunumu</span>
+          </div>
+          <h3>Hayalden Eyleme</h3>
+          <div class="jl-question">"Vizyonumu nasıl kalıcı gerçekliğe dönüştürürüm?"</div>
+          <p>
+            Bütünleşme seviyesi. Katılımcılar AGI vizyonu ve iş modeli inovasyonuyla geleceğe hazırlanırken, otantik liderlik ve kişisel ustalık çalışmasıyla iç dönüşümlerini tamamlar. CEO'larla doğrudan mentoring ve Master Proje sunumuyla vizyoner lider kimliği somutlaşır.
+          </p>
+
+          <div class="jl-themes">
+            <!-- AI -->
+            <div class="jl-theme" style="background:rgba(45,122,79,0.03)">
+              <div class="jt-icon">◇</div>
+              <div class="jt-label" style="color:var(--sage)">AI Vizyonerlik · 2-3 Gün</div>
+              <h4>Gelecek Senaryoları ve İş Modeli İnovasyonu</h4>
+              <ul>
+                <li>AI'ın geleceği: AGI, otonom sistemler ve Türkiye perspektifi</li>
+                <li>Eksponansiyel teknolojiler ve konverjans (Singularity)</li>
+                <li>AI Ekosistem Liderliği: platform, partner ve değer ağı</li>
+                <li>AI destekli iş modeli inovasyonu: yeni değer yaratma</li>
+                <li>AI prototipleme atölyesi: hayalinizi somutlaştırın</li>
+                <li>AI yönetişim ve kurumsallaşma: politika, etik, uyumluluk</li>
+                <li>Master Proje sunumları ve jüri değerlendirmesi</li>
+              </ul>
+            </div>
+            <!-- Kişisel Gelişim -->
+            <div class="jl-theme" style="background:rgba(45,122,79,0.03)">
+              <div class="jt-icon">◯</div>
+              <div class="jt-label" style="color:var(--sage)">Master Kişisel Gelişim · 3 Gün</div>
+              <h4>Bütünleşme, Otantik Liderlik ve CEO Seminerleri</h4>
+              <ul>
+                <li>TA ile liderin yolculuğu: bütünsel değişim</li>
+                <li>Olma ve Yapma Hali: kişisel ustalık</li>
+                <li>Paylaşılan Vizyon: Senge'nin 5. Disiplini pratiğe</li>
+                <li>Halka Kanca ve Sarkaç: derinlik psikolojisi araçları</li>
+                <li>CEO Seminerleri: 2-3 üst düzey yönetici keynote</li>
+                <li>CEO Paneli: hayal kurmanın gücü ve vizyoner liderlik</li>
+                <li>Misyon çalışması: kişisel ve kurumsal misyon entegrasyonu</li>
+              </ul>
+            </div>
+            <!-- Deneyimsel -->
+            <div class="jl-theme" style="background:rgba(45,122,79,0.03)">
+              <div class="jt-icon">◆</div>
+              <div class="jt-label" style="color:var(--sage)">Deneyimsel · CEO Mentoring</div>
+              <h4>Gerçek Üst Yöneticilerle Doğrudan Etkileşim</h4>
+              <ul>
+                <li>CEO'ların kişisel vizyon hikayelerini anlatması</li>
+                <li>Hayal kurma ve vizyonlaştırma sürecinin paylaşılması</li>
+                <li>Mentorluk Çemberi: 4-5 kişilik küçük grup çalışması</li>
+                <li>AI Dreamer Vizyon Sunumları (10 dk/kişi)</li>
+                <li>Taahhüt mektubu ve aksiyon planı</li>
+                <li>Master Sertifika Töreni ve Mezunlar Topluluğu'na kabul</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="jl-extras">
+            <span class="jl-extra"><strong>4</strong> birebir Aim Coaching® seansı</span>
+            <span class="jl-extra"><strong>3</strong> grup supervizyon oturumu</span>
+            <span class="jl-extra">Master Proje: AI Vizyon ve Dönüşüm Projesi</span>
+            <span class="jl-extra">Bireysel Gelişim Portföyü</span>
+            <span class="jl-extra">SWOTAR Analizi</span>
+          </div>
+          <div class="jl-outcome" style="border-color:var(--sage); background:rgba(45,122,79,0.03)">
+            <strong>Çıktı:</strong> "AI Dreamer" Master Sertifikası. Kalıcı değişim liderliği kapasitesi, somut AI Vizyon Projesi ve mezunlar ağına katılım.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== EXPERIENTIAL ==================== -->
+<section class="experiential fade-up">
+  <div class="wrap">
+    <div class="exp-head">
+      <div class="label">Tarihten Liderlik</div>
+      <h2>Mekanın Gücüyle Öğrenmek</h2>
+      <p>Sınıf değil, tarih. AI Dreamer'da deneyimsel öğrenme tarihi mekanlarda gerçekleşir. Büyük liderlerin enerji merkezlerinde arketipal bir bağlantı kurulur — rasyonel öğrenme duygusal derinlik kazanır.</p>
+    </div>
+    <div class="exp-cards">
+      <div class="exp-card">
+        <div class="ec-level">Seviye 1 — Keşif</div>
+        <h3>Topkapı Sarayı</h3>
+        <div class="ec-leader">Fatih Sultan Mehmed'in mekanında kendi gücünü keşfetme</div>
+        <div class="ec-lesson">
+          <strong>Liderlik Dersi:</strong> 10 yaşında başlayan vizyon, Divan-ı Hümayun'dan modern yönetim kurullarına uzanan danışma kültürü, sistem kuruculuk. "Vizyonun altına sistemi kurmalı."
+        </div>
+      </div>
+      <div class="exp-card">
+        <div class="ec-level">Seviye 2 — Uygulama</div>
+        <h3>Arkeoloji Müzesi</h3>
+        <div class="ec-leader">Büyük İskender ve Augustus'tan vizyon ile sistem kurma</div>
+        <div class="ec-lesson">
+          <strong>Liderlik Dersi:</strong> İskender'in sınır ötesi düşüncesi, Augustus'un Pax Romana ile barışı kurması, medeniyetlerin katmanlarından çağdaş liderliğe çıkarımlar. "Vizyon kadar sistem kurmak önemli."
+        </div>
+      </div>
+    </div>
+    <div class="exp-bottom">
+      Kolb Deneyimsel Öğrenme Döngüsü: Somut deneyim → Yansıtmalı gözlem → Soyut kavramsallaştırma → Aktif deneme
+    </div>
+  </div>
+</section>
+
+<!-- ==================== COACHING ==================== -->
+<section class="coaching section fade-up">
+  <div class="wrap">
+    <div style="max-width:640px; margin-bottom:16px">
+      <div class="label" style="color:var(--gold)">Sürecin Kalbi</div>
+      <h2>Koçluk, Supervizyon ve Sürekli Gelişim</h2>
+      <p style="font-size:16px; margin-top:16px;">Yoğun modüller sadece başlangıç. Asıl dönüşüm, 6-8 haftalık ara dönemlerde — birebir koçluk, grup supervizyon ve iş başında uygulama ile gerçekleşir.</p>
+    </div>
+    <div class="coach-grid">
+      <div class="coach-card">
+        <h3>Aim Coaching®</h3>
+        <div class="cc-sub">Bediz Kılıçkını tarafından geliştirilmiş özgün koçluk modeli</div>
+        <p>
+          Standart koçluk "hedef belirle → plan yap → uygula" döngüsünde kalır. Aim Coaching daha derine iner: <strong>Aydınlanma</strong> (iç ışığı bulma), <strong>İkili İletişim</strong> (kalp-kalp diyaloğu), <strong>Misyon</strong> (yaşamın amacı) ve <strong>Kompozisyon</strong> (yaşamın notalarını uyumlu hale getirme).
+        </p>
+        <p>
+          Sadece performans koçluğu değil — bütünleşmiş yaşam koçluğu. Harrison Assessment bulgularıyla, TA benlik analizi ve iç dünyadaki engellemelerle çalışılır.
+        </p>
+      </div>
+      <div class="coach-card">
+        <h3>Grup Supervizyon</h3>
+        <div class="cc-sub">Hawkins & Shohet — Yedi Gözlü Model</div>
+        <p>
+          3-5 kişilik gruplarda deneyim refleksiyonu. Sadece "ne oldu" değil, 7 farklı perspektiften sistem olarak liderlik durumunu okuma: müşteri gözü, koçluk alanı, grup dinamikleri, kuramsal çerçeve, kurumsal bağlam...
+        </p>
+        <p>Derinlik çalışması — yüzeydeki semptomu değil, sistemdeki örüntüyü görmeyi öğretir.</p>
+      </div>
+    </div>
+    <div style="margin-top:32px; max-width:640px;">
+      <div style="font-size:13px; font-weight:600; color:var(--navy); margin-bottom:12px;">70-20-10 Öğrenme Modeli</div>
+      <div class="model-bar">
+        <div style="flex:7; background:var(--navy)">%70 İş Başında Uygulama</div>
+        <div style="flex:2; background:var(--blue)">%20 Koçluk</div>
+        <div style="flex:1; background:var(--gold)">%10</div>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Ara dönemler (6-8 hafta) · Birebir koçluk · Supervizyon · Vaka çalışmaları · Yansıma günlükleri</div>
+    </div>
+  </div>
+</section>
+
+<!-- (outcomes moved to after data-strip) -->
+
+<!-- ==================== LEADER ==================== -->
+<section class="leader section fade-up">
+  <div class="wrap">
+    <div class="label" style="color:var(--gold)">Program Lideri</div>
+    <h2>Bediz Kılıçkını'nın Özgün 4 Boyutlu Yaklaşımı</h2>
+    <p>
+      AI Dreamer, Bediz Kılıçkını'nın 20+ yıllık koçluk, eğitim ve danışmanlık deneyiminden doğan özgün bir sentezdir. Dört boyutu tek bir programda birleştirmesi onu Türkiye'de benzersiz kılar:
+    </p>
+    <p>
+      <strong>Psikolojik derinlik</strong> (TA + Jung) · <strong>Tarihsel öğrenme</strong> (mekânsal, arketipal) · <strong>Koçluk felsefesi</strong> (Aim Coaching — "ruh koçluğu") · <strong>İş-hayat bütünlüğü</strong> (profesyonellik kişisel bütünleşmeden doğar)
+    </p>
+    <div class="cred-tags">
+      <span class="cred-tag">MCC — ICF Master Coach</span>
+      <span class="cred-tag">AimCC</span>
+      <span class="cred-tag">CTPC · CPCC</span>
+      <span class="cred-tag">ORSC'er</span>
+      <span class="cred-tag">TA Coach</span>
+      <span class="cred-tag">Harrison Assessments</span>
+    </div>
+    <div style="font-size:13px; color:var(--text-muted); margin-top:20px; margin-bottom:8px;">Yayınlanmış eserler:</div>
+    <div class="books">
+      <span class="book-tag">Transaksiyonel Analiz ile Liderlik Öyküleri</span>
+      <span class="book-tag">Kalbe Dokunan Koçluk — Aim Coaching®</span>
+      <span class="book-tag">Koçluk Öyküleri</span>
+      <span class="book-tag">Tarihten Liderlik — Değişim</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CTA ==================== -->
+<section class="cta">
+  <div class="cta-inner">
+    <h2>Kurumunuzda AI başarısının önündeki en büyük engel teknoloji mi — yoksa insanlar ve kültür mü?</h2>
+    <p>AI Dreamer, bu soruya "insanlar ve kültür" diyen kurumlar için tasarlandı.</p>
+    <a href="#" class="cta-btn">Kurumunuz İçin Değerlendirme Talep Edin →</a>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="footer">
+  <div class="footer-logo">AI Dreamer · MB Akademi</div>
+  <p>Program Lideri: Bediz Kılıçkını, MCC, AimCC, CTPC, CPCC, ORSC'er, TA Coach</p>
+</footer>
+
+<!-- ==================== JS ==================== -->
+<script>
+// Header scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('hdr').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// Fade-in on scroll
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }});
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+// Animated counters for banner stats
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.obs-num').forEach(n => {
+        const final = n.innerHTML;
+        const textOnly = n.textContent;
+        // Extract number
+        const match = textOnly.match(/[\d.]+/);
+        if (match) {
+          const target = parseFloat(match[0]);
+          const before = textOnly.substring(0, textOnly.indexOf(match[0]));
+          const start = performance.now();
+          const dur = 1400;
+          const tick = (now) => {
+            const p = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const cur = target * eased;
+            const numStr = target % 1 !== 0 ? cur.toFixed(1) : Math.round(cur);
+            n.innerHTML = final.replace(match[0], numStr);
+            if (p < 1) requestAnimationFrame(tick);
+            else n.innerHTML = final;
+          };
+          requestAnimationFrame(tick);
+        }
+      });
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+const bannerEl = document.querySelector('.out-banner');
+if (bannerEl) counterObs.observe(bannerEl);
+</script>
+</body>
+</html>
